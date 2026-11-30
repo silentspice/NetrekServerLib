@@ -1,0 +1,90 @@
+//
+//  Robot.swift
+//  netrek-server-swift
+//
+//  Created by Darrell Root on 7/15/20.
+//
+
+import Foundation
+
+public protocol Robot {
+    var userinfo: String { get }
+    var preferredShip: ShipType { get }
+    var me: Player? { get }
+    init(player: Player, universe: Universe)
+
+    func secondTimerFired()
+
+    /// Where this robot's ship enters the galaxy when it launches, the
+    /// first time and after every death; nil for the classic place, within
+    /// 9,000 of its homeworld. Only the position changes.
+    func entryPosition(for player: Player) -> Location?
+}
+
+extension Robot {
+    /// Classic robots enter near their homeworld.
+    public func entryPosition(for player: Player) -> Location? {
+        return nil
+    }
+    public func nearestFuelPlanet() -> Planet? {
+        guard let me = me else {
+            return nil
+        }
+        var nearestPlanet: Planet? = nil
+        var nearestDistance = Globals.GalaxyWidth * 2
+        for candidatePlanet in universe.planets.filter({$0.team == me.team && $0.fuel}) {
+            if let _ = nearestPlanet {
+                let candidateDistance = NetrekMath.distance(candidatePlanet, me)
+                if candidateDistance < nearestDistance {
+                    nearestDistance = candidateDistance
+                    nearestPlanet = candidatePlanet
+                }
+            } else {
+                //first fuel planet in our algorithm
+                nearestPlanet = candidatePlanet
+            }
+        }
+        return nearestPlanet
+    }
+    public func nearestRepairPlanet() -> Planet? {
+        guard let me = me else {
+            return nil
+        }
+        var nearestPlanet: Planet? = nil
+        var nearestDistance = Globals.GalaxyWidth * 2
+        for candidatePlanet in universe.planets.filter({$0.team == me.team && $0.repair}) {
+            if let _ = nearestPlanet {
+                let candidateDistance = NetrekMath.distance(candidatePlanet, me)
+                if candidateDistance < nearestDistance {
+                    nearestDistance = candidateDistance
+                    nearestPlanet = candidatePlanet
+                }
+            } else {
+                //first fuel planet in our algorithm
+                nearestPlanet = candidatePlanet
+            }
+        }
+        return nearestPlanet
+    }
+    /*func nearestEnemy() -> Player? {
+        guard let me = me else {
+            return nil
+        }
+        var nearestEnemy: Player? = nil
+        var nearestDistance = Globals.GalaxyWidth * 2
+        for candidateEnemy in universe.players.filter({$0.status == .alive && $0.team != me.team}) {
+            if nearestEnemy == nil {
+                let candidateDistance = NetrekMath.distance(candidateEnemy, me)
+                if candidateDistance < nearestDistance {
+                    nearestDistance = candidateDistance
+                    nearestEnemy = candidateEnemy
+                }
+            } else {
+                //first enemy in our algorithm
+                nearestEnemy = candidateEnemy
+            }
+        }
+        return nearestEnemy
+    }*/
+
+}

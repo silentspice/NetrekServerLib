@@ -1,0 +1,75 @@
+//
+//  Team.swift
+//  Netrek2
+//
+//  Created by Darrell Root on 5/5/20.
+//  Copyright © 2020 Darrell Root. All rights reserved.
+// 
+
+import Foundation
+
+// teams_numeric = {IND: -1, FED: 0, ROM: 1, KLI: 2, ORI: 3} for joining games
+
+public enum Team: Int, CaseIterable, Codable {
+    
+    public static let broncoTeams = [Team.federation,Team.roman]
+    public static let empireTeams = [Team.federation,Team.roman,Team.kazari,Team.orion]
+    
+    case independent = 0
+    case federation = 1
+    case roman = 2
+    case kazari = 4
+    case orion = 8
+    case ogg = 15
+    
+    public var description: String {
+        switch self {
+            
+        case .independent:
+            return "Independent"
+        case .federation:
+            return "Federation"
+        case .roman:
+            return "Roman"
+        case .kazari:
+            return "Kazari"
+        case .orion:
+            return "Orion"
+        case .ogg:
+            return "Ogg"
+        }
+    }
+    public var letter: String {
+        switch self {
+        case .independent:
+            return "I"
+        case .federation:
+            return "F"
+        case .roman:
+            return "R"
+        case .kazari:
+            return "K"
+        case .orion:
+            return "O"
+        case .ogg:
+            return "I"
+        }
+    }
+    public var prefix: String {
+        switch self {
+            
+        case .independent:
+            return "IND"
+        case .federation:
+            return "FED"
+        case .roman:
+            return "ROM"
+        case .kazari:
+            return "KAZ"
+        case .orion:
+            return "ORI"
+        case .ogg:
+            return "IND"
+        }
+    }
+}

@@ -1,0 +1,38 @@
+# Public CI for silentspice/NetrekServerLib (SSS-404): swift test on macOS and on Linux.
+# It runs only on the public repo; the private repo, where this file also lives, skips every job.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS
+    if: github.repository == 'silentspice/NetrekServerLib'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the newest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build and test
+        run: swift test
+
+  linux:
+    name: Linux
+    if: github.repository == 'silentspice/NetrekServerLib'
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: swift test
